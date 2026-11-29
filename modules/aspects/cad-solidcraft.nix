@@ -106,11 +106,15 @@ in
       # the whole per-system SET ({ default, solidcraft }), not a package,
       # so selecting only the system hands the `package`-typed option an
       # attrset and the module system rejects it at activation time.
-      upstreamPackage = solidcraftFlake.packages.${pkgs.system}.solidcraft or (builtins.throw ''
-        deniac.cad.solidcraft: upstream solidcraft has no package for system
-        "${pkgs.system}". Its flake builds x86_64-linux, aarch64-linux and
-        aarch64-darwin only.
-      '');
+      # `pkgs.system` is deprecated on nixpkgs 27.05pre: every evaluation
+      # of this aspect emitted "'system' has been renamed to/replaced by
+      # 'stdenv.hostPlatform.system'". Same value, non-deprecated accessor.
+      upstreamPackage = solidcraftFlake.packages.${pkgs.stdenv.hostPlatform.system}.solidcraft
+        or (builtins.throw ''
+          deniac.cad.solidcraft: upstream solidcraft has no package for system
+          "${pkgs.stdenv.hostPlatform.system}". Its flake builds x86_64-linux, aarch64-linux and
+          aarch64-darwin only.
+        '');
 
       wrapBins = [ "solidcraft" "solidcraft-cli" ];
 
