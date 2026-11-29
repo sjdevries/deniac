@@ -187,5 +187,59 @@
         };
       }
     );
+
+    # The policy option is opt-in: with the default `{ }` NO file is
+    # written at all, so adopting the new pin changes nothing on a host
+    # that has not asked for a policy.
+    test-policy-default-writes-nothing = denTest (
+      { inputs, den, deniac, igloo, ... }:
+      {
+        imports = [ (inputs.den.namespace "deniac" [ inputs.self ]) ];
+        den.hosts.x86_64-linux.igloo = { };
+        den.aspects.igloo.includes = [ deniac.cad.solidcraft ];
+        den.aspects.igloo.nixos.deniac.cad.solidcraft.enable = true;
+
+        expr = {
+          policy = igloo.deniac.cad.solidcraft.policy;
+          hasFile = igloo.environment.etc ? "solidcraft/policy.json";
+        };
+        expected = {
+          policy = { };
+          hasFile = false;
+        };
+      }
+    );
+
+    # The conversion that actually matters: Nix booleans must reach the
+    # wire as 0/1, never as JSON true/false. Upstream's Layer::read matches
+    # only JSON numbers and strings, so a `true` on the wire is silently
+    # dropped and the policy would look applied while enforcing nothing.
+    test-policy-writes-int-switches = denTest (
+      { inputs, den, deniac, igloo, ... }:
+      {
+        imports = [ (inputs.den.namespace "deniac" [ inputs.self ]) ];
+        den.hosts.x86_64-linux.igloo = { };
+        den.aspects.igloo.includes = [ deniac.cad.solidcraft ];
+        den.aspects.igloo.nixos.deniac.cad.solidcraft = {
+          enable = true;
+          policy = {
+            AgentControl = false;
+            ConnectAiApps = false;
+            AiPermissions = "ask";
+          };
+        };
+
+        expr = {
+          hasFile = igloo.environment.etc ? "solidcraft/policy.json";
+          text = igloo.environment.etc."solidcraft/policy.json".text or null;
+          mode = igloo.environment.etc."solidcraft/policy.json".mode or null;
+        };
+        expected = {
+          hasFile = true;
+          text = ''{"AgentControl":0,"AiPermissions":"ask","ConnectAiApps":0}'';
+          mode = "0644";
+        };
+      }
+    );
   };
 }
