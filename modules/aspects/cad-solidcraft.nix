@@ -25,6 +25,16 @@
 #
 # What this aspect CANNOT do (verified 2026-10-31 against upstream 0.28.0):
 #
+#   SUPERSEDED at v0.44.0 — read this whole block, then the `policy`
+#   option. Upstream added an administrator policy layer
+#   (`crates/ui-egui/src/policy.rs`) whose `LOCKS` table can mandatorily
+#   set AgentControl, ConnectAiApps, AiFeatures and AiPermissions from
+#   `/etc/solidcraft/policy.json`. A policy value beats the saved
+#   preference AND the safe-mode default, so it also closes upstream
+#   issue #10217 described below. The text below is kept because it is
+#   accurate for the version it was written against, and because the
+#   delta is the useful part.
+#
 #   * Force the MCP control channel off. `agent_control` defaults to true,
 #     so a stock install listens on 127.0.0.1:27878 at start-up. It is
 #     loopback-only, per-launch-token-authenticated (0600 file in a 0700
@@ -43,6 +53,10 @@
 # its own preferences. Turn them off in the app, or wait on the upstream
 # issue above — if a `SOLIDCRAFT_AGENT_CONTROL` env override lands there,
 # it drops straight into `extraWrapperEnv` below with no code change.
+#
+# NOTE on the env-override hope above: it did NOT land as an env var. What
+# landed instead is the policy file, which is stronger — mandatory, system-
+# wide, and it survives safe mode. Use `policy`, not `extraWrapperEnv`.
 #
 # Usage (a desktop host that gets SolidCraft):
 #
@@ -70,8 +84,13 @@ in
 
       `managedBy` (default "nix") and `checkForUpdates` (default false)
       keep the app from self-updating; `windowSystem` pins Wayland vs
-      X11/XWayland; `controlPort` relocates the agent control channel
-      (it cannot be disabled from here — see the module comment).
+      X11/XWayland; `controlPort` relocates the agent control channel.
+
+      `policy` (empty by default) writes `/etc/solidcraft/policy.json`,
+      upstream's mandatory administrator policy — the only way to actually
+      CLOSE the agent control channel, stop the app editing without
+      asking, or stop it writing into other AI clients' configs. Unlike a
+      user preference it survives `--safe-mode`.
     '';
 
     nixos =
@@ -109,6 +128,13 @@ in
 
       wrapArgs = lib.concatStringsSep " " (
         lib.mapAttrsToList (k: v: lib.escapeShellArgs [ "--set" k v ]) cfg.wrapperEnv
+      );
+
+      # The JSON for /etc/solidcraft/policy.json. Booleans become 0/1
+      # because upstream's parser only reads JSON numbers and strings and
+      # silently drops a `true` — see the `policy` option.
+      policyJson = builtins.toJSON (
+        lib.mapAttrs (_: v: if builtins.isBool v then (if v then 1 else 0) else v) cfg.policy
       );
 
       # Nothing to inject: use the package as built. Otherwise join it and
@@ -209,6 +235,61 @@ in
           '';
         };
 
+        policy = lib.mkOption {
+          type = with lib.types; attrsOf (oneOf [ bool int str ]);
+          default = { };
+          example = {
+            AgentControl = 0;
+            ConnectAiApps = 0;
+            AiPermissions = "ask";
+          };
+          description = ''
+            Mandatory system-wide policy, written to
+            `/etc/solidcraft/policy.json` — the file upstream reads at
+            start-up as the organisation's answer. A value set here
+            REPLACES the user's own preference, shows in the UI as set by
+            the organisation, and — unlike the preference — survives
+            `--safe-mode`, which is what makes this worth having.
+
+            Empty by default: NO policy file is written and nothing changes.
+            Opt in per host.
+
+            Recognised keys are upstream's `LOCKS` / `ALLOWS` tables. The
+            security-relevant ones:
+
+              `AgentControl`     0 closes the MCP control channel entirely
+                               (default upstream: on).
+              `ConnectAiApps`    0 stops the app writing a `solidcraft`
+                               MCP entry into other AI clients' configs.
+              `AiFeatures`       0 turns off all AI features.
+              `AiPermissions`    "ask" | "edits" | "all". "ask" keeps the
+                               agent able to drive the app but forces it
+                               to request before editing — the balanced
+                               setting if you want CAD-over-MCP without
+                               silent edits.
+              `AgentTurnLimit`   0..200, caps agent chat turns.
+              `CheckForUpdates`  0 locks update checks off.
+              `UsageStatistics`  0 disables them AND stops the user
+                               re-enabling them.
+              `AllowEasyPrint` / `AllowProblemReports`
+                               0 blocks features that send data outside
+                               the machine.
+              `OrganizationName` shown in the UI as who manages the app.
+
+            SWITCHES ARE 0 / 1, NOT true / false. Upstream's parser
+            (`policy.rs`, `Layer::read`) matches only JSON numbers and
+            strings — a JSON `true` is not a case it handles and is
+            silently dropped, so a policy written with booleans would look
+            applied while enforcing nothing. This option accepts Nix
+            booleans and converts them to 0/1 on the way out, so the
+            footgun cannot be hit from here; the wire format is always
+            integers.
+
+            Only the top level is honoured. Upstream parses a `Recommended`
+            sub-object but does not apply it yet, so do not set it.
+          '';
+        };
+
         extraWrapperEnv = lib.mkOption {
           type = with lib.types; attrsOf str;
           default = { };
@@ -235,6 +316,13 @@ in
 
       config = lib.mkIf cfg.enable {
         environment.systemPackages = [ finalPackage ];
+
+        # Written only when a policy was actually requested, so the default
+        # of `{ }` leaves /etc alone entirely.
+        environment.etc."solidcraft/policy.json" = lib.mkIf (cfg.policy != { }) {
+          text = policyJson;
+          mode = "0644";
+        };
       };
     };
   };
