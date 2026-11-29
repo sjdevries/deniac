@@ -86,7 +86,22 @@
     # This project moves at ~140 commits/day across 270+ contributors, so
     # the pin is the review boundary: re-run the safety review before
     # moving it. Consumed by the `cad.solidcraft` aspect.
-    solidcraft.url = "github:tangency-labs/solidcraft/v0.42.0";
+    #
+    # v0.51.2 re-review 2026-11-29 (8960 commits / 17 stable releases past
+    # v0.42.0). Full notes: the fleet repo's
+    # research/solidcraft-security-review-2026-11-29.md. Headline: v0.44.0
+    # added an org-admin policy layer (`/etc/solidcraft/policy.json`,
+    # `SOLIDCRAFT_POLICY_FILE`) whose `LOCKS` table can mandatorily set
+    # AgentControl, ConnectAiApps, AiFeatures and AiPermissions -- closing
+    # the gap this aspect documented as impossible since 0.28.0, and upstream
+    # issue #10217. See the aspect's `policy` option.
+    #
+    # Unchanged and still true at v0.51.2: the in-app updater is unsigned
+    # (`PUBLIC_KEY: Option<&str> = None`), so SOLIDCRAFT_UPDATE_CHECK=0
+    # remains load-bearing; and the control channel is hard-refused off
+    # loopback (`control/src/server.rs`: `!addr.ip().is_loopback()` -> Err),
+    # which is a real control, not a default.
+    solidcraft.url = "github:tangency-labs/solidcraft/v0.51.2";
   };
 
   outputs = inputs: (
