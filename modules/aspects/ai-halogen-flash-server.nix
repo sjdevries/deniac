@@ -86,7 +86,7 @@
         };
 
         image = lib.mkOption {
-          default = "ghcr.io/peonist-ai/halogen-flash-server:0.19.0";
+          default = "ghcr.io/peonist-ai/halogen-flash-server:0.21.0";
           type = lib.types.str;
           description = ''
             The container image to run. The API and engine must come from
@@ -95,9 +95,27 @@
             it, and the model describes a picture it never received.
 
             Rollback: the previous known-good release is
-            `ghcr.io/peonist-ai/halogen-flash-server:0.16.2` — set this
-            option to that value to revert instantly if a newer tag
-            misbehaves.
+            `ghcr.io/peonist-ai/halogen-flash-server:0.19.0`
+            (sha256:65ff9ea3f8a819f465b196cf519b72856c9da76413e16ffea837a4f54dc59f44)
+            — set this option to that value to revert instantly if 0.21.0
+            misbehaves. 0.21.0 is
+            sha256:382e8296ff68fcd7deda7847a3bf4b55882d31041bec6bfb2dffe4ea9bb90de6.
+
+            Two things this jump changes that are easy to mistake for a
+            regression. First, 0.20.0 moved the image onto ROCm 10.1 and
+            retuned the GEMM kernels, so temperature-0 replies differ in
+            the last bits from 0.19.0 — upstream states the quality gates
+            read the same, but any output diff against a 0.19.0 baseline is
+            expected, not breakage. Second, 0.20.5 does not reuse a
+            disk prompt cache written by an earlier version: the first
+            start rebuilds it, so the first turns are slower than they
+            will be afterwards.
+
+            With HALOGEN_DOWNLOAD enabled the first start also fetches the
+            new draft heads added in 0.20.6 and 0.20.7
+            (`qwen38-flash-next-drafter-r2.hgn`, 1.4 GiB, and
+            `qwen38-flash-next-drafter-r2-ht4.hgn`, 1.39 GiB). Budget
+            that download before a switch you expect to be quick.
           '';
         };
 
