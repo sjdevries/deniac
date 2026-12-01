@@ -4,11 +4,15 @@
 # small `deniac.ai.comfyui` option surface that maps onto `services.comfyui.*`.
 #
 # Why this aspect exists: AMD's stable pytorch.org ROCm wheels lag new-GPU
-# ISA support by months — gfx1030 (5700XT), gfx1100 (7900XTX) and gfx1151
+# ISA support by months — gfx1030 (6800/6900 XT), gfx1100 (7900XTX) and gfx1151
 # (Strix Halo) each needed a newer wheel set than the then-default before the
 # stable wheels carried their ISA. The `rocmChannel` knob makes that a
 # deliberate per-host choice instead of inheriting whatever the default
 # happens to be.
+#
+# RDNA2 and newer only. The RX 5700 XT is gfx1010 (RDNA1), which is outside
+# official ROCm support at every channel — no wheel set carries it. See
+# docs/ai-comfyui.md.
 #
 # For gfx1151 the answer is now `rocmChannel = "rocm72"` — the first STABLE
 # release whose HSA runtime (Ext 1.15) + gfx11-generic ISA actually runs on

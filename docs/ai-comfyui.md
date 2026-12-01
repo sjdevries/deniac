@@ -32,7 +32,7 @@ needed on Strix Halo.
 ## Why the `rocmChannel` knob exists
 
 AMD's stable pytorch.org ROCm wheels lag new-GPU ISA support by months —
-gfx1030 (5700XT), gfx1100 (7900XTX) and gfx1151 (Strix Halo) each
+gfx1030 (6800/6900 XT), gfx1100 (7900XTX) and gfx1151 (Strix Halo) each
 needed a newer wheel set than the then-default before the stable wheels
 carried their ISA. `rocmChannel` makes that a deliberate per-host choice
 rather than inheriting whatever the default happens to be:
@@ -45,6 +45,15 @@ rather than inheriting whatever the default happens to be:
 The enum mirrors upstream's exactly. There is no nightly value: after the
 `rocm72` merge, every AMD GPU targeted here is covered by a stable wheel
 set.
+
+**"Targeted here" means RDNA2 (gfx103x) and newer.** The **RX 5700 XT is
+gfx1010 (RDNA1)**, which sits outside official ROCm support entirely — no
+wheel set carries its ISA at any channel, and `HSA_OVERRIDE_GFX_VERSION`
+spoofing onto gfx1030 is not a supported configuration. A 5700 XT is
+useful in this fleet as a **video-codec device only** (VCN 2.0: H.264 and
+HEVC encode/decode; no AV1 — that needs RDNA2 for decode, RDNA3 for
+encode). For tensor work on RDNA1 the viable route is a **Vulkan**
+backend, not ROCm.
 
 No effect unless `gpuSupport = "rocm"`.
 
