@@ -281,10 +281,14 @@
         zones = { a = d.mkZone { name = "a"; }; };
         # `toD2bV3` returns a lazy attrset, so tryEval on it stops at WHNF
         # and never reaches the grant that throws — the guard would look inert
-        # while passing. Forcing the list spine forces each grant. (Same trap
-        # and same fix as the header note in tests/tiers.nix.)
+        # while passing. Forcing the list spine is NOT enough either:
+        # `builtins.length` forces the spine but leaves every element lazy,
+        # and forcing a grant attrset to WHNF leaves its `resource` field
+        # lazy too, which is where the unknown-zone lookup lives. deepSeq is
+        # the blunt instrument that actually reaches it. (Same family as the
+        # header note in tests/tiers.nix.)
         bad = builtins.tryEval (
-          builtins.length (
+          builtins.deepSeq (
             d.toD2bV3 {
               inherit zones;
               flows = {
@@ -296,7 +300,7 @@
                 };
               };
             }
-          ).grants
+          ) true
         );
       in
       {
