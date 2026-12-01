@@ -46,7 +46,10 @@
 # It emits DECLARATIONS. It does not enforce anything, and it does not link
 # d2b:
 #
-#   * no d2b flake input, no d2b build (v3 is Bazel-only and unreleased);
+#   * no d2b flake input and no d2b build here. Note precisely why: upstream's
+#     *supported* gate is Bazel + `make check`, but the crates do build and
+#     test under bare cargo (toolchain 1.97.0) — so this is a "not wired yet"
+#     boundary, not a "cannot be built" one. Do not treat it as permanent.
 #   * no daemon, no broker, no runtime;
 #   * nothing here can refuse a connection, because nothing here is on the
 #     path of a connection.

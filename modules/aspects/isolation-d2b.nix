@@ -21,9 +21,11 @@
 #
 # ── the caveat, stated plainly ─────────────────────────────────────────
 # **The rendered policy is a declaration, not an enforcement path.** d2b v3
-# is a frontier branch (ADR-046 rewrite, tip 2026-10-04), Bazel-only, not a
-# flake input, and not deployable from here. So there is no broker on this
-# host reading `/etc/d2b/policy.json` and refusing connections.
+# is a frontier branch (ADR-046 rewrite, tip 2026-10-04), it is not a flake
+# input here, and nothing on this host consumes `/etc/d2b/policy.json`.
+# That is a wiring gap, not a build limitation — the crates do build and
+# test under bare cargo — so treat this as temporary and check before
+# repeating "it cannot be built".
 #
 # A control that reports as configured while enforcing nothing is the failure
 # mode worth engineering against, so the aspect says so in three places: the
