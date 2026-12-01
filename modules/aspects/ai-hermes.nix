@@ -421,9 +421,14 @@
 
         package = lib.mkOption {
           type = lib.types.package;
-          default = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.hermes-agent;
-          defaultText = lib.literalExpression "inputs.llm-agents.packages.\${system}.hermes-agent";
-          description = "The hermes-agent package (from the existing llm-agents pin).";
+          default =
+            inputs.llm-agents-hermes.packages.${pkgs.stdenv.hostPlatform.system}.hermes-agent;
+          defaultText = lib.literalExpression "inputs.llm-agents-hermes.packages.\${system}.hermes-agent";
+          description = ''
+            The hermes-agent package, from the `llm-agents-hermes` input. That
+            input is independent of the `llm-agents-dsh` pin, so hermes can be
+            bumped without moving dsh and vice versa.
+          '';
         };
 
         profiles = lib.mkOption {

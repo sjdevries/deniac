@@ -16,15 +16,35 @@
     import-tree.url = "github:vic/import-tree";
     nixpkgs.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.xz";
     nix-amd-ai.url = "github:noamsto/nix-amd-ai";
-    # dsh (DeepSeek Harness) + hermes-agent package source. Pinned to
-    # 0784674 (llm-agents main, 2026-10-26) — dsh 0.2.1-rc.3 + hermes-agent
-    # 0.22.5. This bump unblocks the dsh upgrade: 0.1.6+ used to crash at boot
-    # with `node-addon-require-builtin unsupported` (llm-agents#9994), fixed
-    # upstream by e442eb67 ("dsh: avoid node-addon-require-builtin"). Both
-    # packages verified building AND starting on this box at this pin.
-    # NOTE: this input is SHARED between dsh and hermes-agent — bumping it moves
-    # both. hermes went 0.8.4 -> 0.22.5 here (deliberate, user-approved).
-    llm-agents.url = "github:numtide/llm-agents.nix/0784674971b3ee4681aea5b5e9641c75faf7e846";
+    # dsh (DeepSeek Harness) and hermes-agent are both packaged by
+    # numtide/llm-agents.nix, but they are pinned through TWO SEPARATE inputs
+    # pointing at the same upstream rev. That indirection is the whole point.
+    #
+    # A single shared input meant "bump dsh, drag hermes with it": one such
+    # bump took hermes 0.8.4 -> 0.22.5 as an unrequested side effect of a dsh
+    # upgrade. With two inputs, `nix flake lock --update-input llm-agents-dsh`
+    # moves dsh alone and hermes stays exactly where it was.
+    #
+    # Both currently point at the same rev (0784674, 2026-10-26: dsh
+    # 0.2.1-rc.3 + hermes-agent 0.22.5), so the split is behaviour-neutral
+    # today — Nix deduplicates two inputs at one rev into one store path — and
+    # only pays off at the next bump.
+    #
+    # WHY NOT VENDOR THE BUILD FORMULAS INSTEAD (the alternative considered):
+    # llm-agents' dsh recipe is 98 lines plus a 407 KB generated
+    # package-lock.json and a hashes.json maintained by their `mkUpdater`;
+    # hermes-agent's is 704 lines including a pinned anthropic-sdk-python
+    # override and a from-source maturin build of nemo-relay. Copying that in
+    # means owning upstream's build engineering forever AND losing the
+    # automation that keeps its hashes current — and §4 says inputs, not
+    # vendored code. Two revs of one repo is the cheap, honest decoupling.
+    #
+    # Both packages verified building AND starting on this box at this rev. The
+    # dsh 0.1.6-era boot crash (`node-addon-require-builtin unsupported`,
+    # llm-agents#9994 / NixOS/nixpkgs#565667) is fixed upstream by e442eb67
+    # ("dsh: avoid node-addon-require-builtin") and is included here.
+    llm-agents-dsh.url = "github:numtide/llm-agents.nix/0784674971b3ee4681aea5b5e9641c75faf7e846";
+    llm-agents-hermes.url = "github:numtide/llm-agents.nix/0784674971b3ee4681aea5b5e9641c75faf7e846";
     # ComfyUI (node-graph image/video gen UI) — pinned to UPSTREAM
     # github:utensils/comfyui-nix **tag v0.44.0** (aa7f2937, 2026-11-12).
     # The rocmChannel work that was tested on real gfx1151 hardware through

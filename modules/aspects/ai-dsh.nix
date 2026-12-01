@@ -18,10 +18,13 @@
 # 0.2.1-rc.3 verified building AND starting (web boot, token issued) on this
 # box at this pin.
 #
-# SHARED-INPUT WARNING: the `llm-agents` input also provides hermes-agent
-# (deniac.ai.hermes). Bumping it moves BOTH. This bump took hermes
-# 0.8.4 -> 0.22.5 (deliberate, user-approved; both verified building +
-# starting). Do not bump this input casually — re-verify hermes too.
+# PINNING: this aspect reads dsh from the `llm-agents-dsh` input, which is
+# SEPARATE from the `llm-agents-hermes` input that provides hermes-agent
+# (deniac.ai.hermes). Both point at the same upstream rev today, but they are
+# independent pins: `nix flake lock --update-input llm-agents-dsh` moves dsh
+# alone. It used to be one shared `llm-agents` input, and a dsh bump under that
+# arrangement took hermes 0.8.4 -> 0.22.5 as an unrequested side effect of a
+# dsh upgrade. Do not re-introduce a single shared input.
 #
 # SCOPE (Phase 1): the package ONLY — no settings file.
 #
@@ -86,12 +89,13 @@
 
         package = lib.mkOption {
           type = lib.types.package;
-          default = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.dsh;
-          defaultText = lib.literalExpression "inputs.llm-agents.packages.\${system}.dsh";
+          default = inputs.llm-agents-dsh.packages.${pkgs.stdenv.hostPlatform.system}.dsh;
+          defaultText = lib.literalExpression "inputs.llm-agents-dsh.packages.\${system}.dsh";
           description = ''
-            The dsh package. Defaults to the numtide llm-agents input pinned
-            in deniac/flake.nix (dsh 0.2.1-rc.3). Override to pin a
-            different build.
+            The dsh package. Defaults to the `llm-agents-dsh` input pinned in
+            deniac/flake.nix (dsh 0.2.1-rc.3) — an input independent of the
+            `llm-agents-hermes` pin, so bumping dsh does not move
+            hermes-agent. Override to pin a different build.
           '';
         };
       };
