@@ -54,9 +54,9 @@ you know the access, instead of reconstructing it from a launcher.
 ## Usage
 
 ```nix
-den.aspects.onyxia.includes = [ deniac.isolation.d2b ];
+den.aspects.igloo.includes = [ deniac.isolation.d2b ];
 
-den.aspects.onyxia.nixos.deniac.isolation.d2b = {
+den.aspects.igloo.nixos.deniac.isolation.d2b = {
   enable = true;
 
   zones = {

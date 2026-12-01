@@ -108,8 +108,7 @@
     # moving it. Consumed by the `cad.solidcraft` aspect.
     #
     # v0.51.2 re-review 2026-11-29 (8960 commits / 17 stable releases past
-    # v0.42.0). Full notes: the fleet repo's
-    # research/solidcraft-security-review-2026-11-29.md. Headline: v0.44.0
+    # v0.42.0), performed before adopting the pin. Headline: v0.44.0
     # added an org-admin policy layer (`/etc/solidcraft/policy.json`,
     # `SOLIDCRAFT_POLICY_FILE`) whose `LOCKS` table can mandatorily set
     # AgentControl, ConnectAiApps, AiFeatures and AiPermissions -- closing

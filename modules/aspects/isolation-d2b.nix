@@ -42,8 +42,8 @@
 # moves, one function moves.
 #
 # Usage:
-#   den.aspects.onyxia.includes = [ deniac.isolation.d2b ];
-#   den.aspects.onyxia.nixos.deniac.isolation.d2b = {
+#   den.aspects.igloo.includes = [ deniac.isolation.d2b ];
+#   den.aspects.igloo.nixos.deniac.isolation.d2b = {
 #     enable = true;
 #     zones = {
 #       forge = { label = "git forge (LAN-exposed)"; };

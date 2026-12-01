@@ -34,8 +34,8 @@
 # the program can observe, not just what it can write.
 #
 # Usage:
-#   den.aspects.onyxia.includes = [ deniac.sandbox.fastfetch ];
-#   den.aspects.onyxia.nixos.deniac.sandbox.fastfetch.enable = true;
+#   den.aspects.igloo.includes = [ deniac.sandbox.fastfetch ];
+#   den.aspects.igloo.nixos.deniac.sandbox.fastfetch.enable = true;
 #
 #   $ den-fastfetch            # compartmentalised, zero host visibility
 #
