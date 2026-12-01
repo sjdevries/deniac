@@ -279,18 +279,24 @@
       let
         d = import ../../lib/d2b.nix { lib = inputs.nixpkgs.lib; };
         zones = { a = d.mkZone { name = "a"; }; };
+        # `toD2bV3` returns a lazy attrset, so tryEval on it stops at WHNF
+        # and never reaches the grant that throws — the guard would look inert
+        # while passing. Forcing the list spine forces each grant. (Same trap
+        # and same fix as the header note in tests/tiers.nix.)
         bad = builtins.tryEval (
-          d.toD2bV3 {
-            inherit zones;
-            flows = {
-              oops = d.mkFlow {
-                name = "oops";
-                from = "a";
-                to = "nowhere";
-                service = "git";
+          builtins.length (
+            d.toD2bV3 {
+              inherit zones;
+              flows = {
+                oops = d.mkFlow {
+                  name = "oops";
+                  from = "a";
+                  to = "nowhere";
+                  service = "git";
+                };
               };
-            };
-          }
+            }
+          ).grants
         );
       in
       {
@@ -372,6 +378,8 @@
       { inputs, den, deniac, igloo, ... }:
       let
         d = import ../../lib/d2b.nix { lib = inputs.nixpkgs.lib; };
+        # Force a LEAF: a submodule's per-field type errors surface when the
+        # field is forced, not when the submodule attrset reaches WHNF.
         bad = builtins.tryEval (
           (inputs.nixpkgs.lib.evalModules {
             modules = [
@@ -384,7 +392,7 @@
                 };
               }
             ];
-          }).config.f
+          }).config.f.service
         );
       in
       {

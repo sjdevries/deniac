@@ -110,7 +110,7 @@
 
       flows = lib.mapAttrs (
         n: f: d.mkFlow {
-          inherit n;
+          name = n;
           inherit (f) from to service credential description;
         }
       ) cfg.flows;
