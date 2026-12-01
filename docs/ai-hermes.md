@@ -148,7 +148,7 @@ Top level:
 | Option | Type | Default | Meaning |
 | --- | --- | --- | --- |
 | `enable` | bool | `false` | Install the compartmentalized jails |
-| `package` | package | `llm-agents` `hermes-agent` (existing pin — same input that provides dsh) | The hermes build |
+| `package` | package | `llm-agents-hermes` `hermes-agent` | The hermes build. Its own input, independent of `llm-agents-dsh`, so hermes and dsh bump separately. |
 | `profiles` | attrs of profile | `{}` | The role compartments (below) |
 
 Each profile (`profiles.<name>`):
@@ -477,8 +477,9 @@ experience only.
 
 - Agent: [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent)
   (MIT), packaged via [numtide/llm-agents.nix](https://github.com/numtide/llm-agents.nix)
-  `packages/hermes-agent` — from the **existing** deniac `llm-agents`
-  pin (no new input).
+  `packages/hermes-agent` — from the deniac `llm-agents-hermes` pin, which is
+  its own input and no longer shared with dsh. To bump hermes alone:
+  `nix flake lock --update-input llm-agents-hermes`.
 - bwrap jail pattern: informed by [andersonjoseph/jailed-agents](https://github.com/andersonjoseph/jailed-agents)
   (community-first survey) and prior jail experiments; the wrapper is
   hand-rolled because the current upstream API is too minimal for the

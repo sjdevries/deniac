@@ -42,7 +42,7 @@ Declared under `deniac.ai.dsh` (homeManager class):
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
 | `enable` | bool | `false` | Install dsh for this user. |
-| `package` | package | `inputs.llm-agents.packages.<system>.dsh` | The dsh package. Pinned in `flake.nix` to `0784674` (llm-agents `main`, 2026-10-26) = dsh 0.2.1-rc.3 — verified building and starting on this box. (Was held at 0.1.5-rc.2 because dsh 0.1.6+ crashed at boot with `node-addon-require-builtin unsupported`, llm-agents#9994; fixed upstream by `e442eb67`.) Note this input is shared with hermes-agent — bumping it moves both. Override to pin a different build. |
+| `package` | package | `inputs.llm-agents-dsh.packages.<system>.dsh` | The dsh package. Pinned in `flake.nix` to `0784674` (llm-agents `main`, 2026-10-26) = dsh 0.2.1-rc.3 — verified building and starting on this box. (Was held at 0.1.5-rc.2 because dsh 0.1.6+ crashed at boot with `node-addon-require-builtin unsupported`, llm-agents#9994; fixed upstream by `e442eb67`.) The input is **separate** from `llm-agents-hermes`, so `nix flake lock --update-input llm-agents-dsh` moves dsh without moving hermes-agent. Override to pin a different build. |
 
 ## Usage
 
