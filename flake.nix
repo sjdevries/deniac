@@ -115,12 +115,16 @@
     # the gap this aspect documented as impossible since 0.28.0, and upstream
     # issue #10217. See the aspect's `policy` option.
     #
-    # Unchanged and still true at v0.51.2: the in-app updater is unsigned
-    # (`PUBLIC_KEY: Option<&str> = None`), so SOLIDCRAFT_UPDATE_CHECK=0
-    # remains load-bearing; and the control channel is hard-refused off
-    # loopback (`control/src/server.rs`: `!addr.ip().is_loopback()` -> Err),
-    # which is a real control, not a default.
-    solidcraft.url = "github:tangency-labs/solidcraft/v0.51.2";
+    # Re-reviewed 2026-12-07 at v0.58.1: CLEAN. No published advisory affects
+    # this pin (every upstream GHSA is patched at <= 0.45.0). New surfaces since
+    # the prior review are sandboxed: a rhai formula engine (no I/O, `eval`
+    # disabled, operation/time limits), an opt-in loopback-only HTTP MCP
+    # transport, and linked design files (path-scoped). Still true: the in-app
+    # updater is unsigned (`PUBLIC_KEY: Option<&str> = None`), so
+    # SOLIDCRAFT_UPDATE_CHECK=0 remains load-bearing; and the control channel is
+    # hard-refused off loopback (`control/src/server.rs`:
+    # `!addr.ip().is_loopback()` -> Err), a real control, not a default.
+    solidcraft.url = "github:tangency-labs/solidcraft/v0.58.1";
   };
 
   outputs = inputs: (

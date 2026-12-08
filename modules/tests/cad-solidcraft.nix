@@ -182,7 +182,8 @@
           # 2026-11-29: bumping 0.42.0 -> 0.51.2 failed exactly here too
           # (actual resolved to 0.51.2), same intended signal — 5/6 green,
           # the other five including all four wrapper-env cases unaffected.
-          version = "0.51.2";
+          # 2026-12-07: bumping 0.51.2 -> 0.58.1, same intended signal.
+          version = "0.58.1";
           hasOutPath = true;
         };
       }
