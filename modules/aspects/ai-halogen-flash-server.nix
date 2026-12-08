@@ -8,7 +8,7 @@
 #
 # Provenance: adapted from the upstream quickstart and host-settings
 # sections (github.com/peonist-ai/halogen-flash-server README, first at
-# image tag 0.6.2; the `image` default now tracks upstream at 0.16.2).
+# image tag 0.6.2; the `image` default now tracks upstream at 0.22.4).
 #
 # Usage (on a gfx1151 host):
 #
@@ -86,7 +86,7 @@
         };
 
         image = lib.mkOption {
-          default = "ghcr.io/peonist-ai/halogen-flash-server:0.21.0";
+          default = "ghcr.io/peonist-ai/halogen-flash-server:0.22.4";
           type = lib.types.str;
           description = ''
             The container image to run. The API and engine must come from
@@ -95,27 +95,31 @@
             it, and the model describes a picture it never received.
 
             Rollback: the previous known-good release is
-            `ghcr.io/peonist-ai/halogen-flash-server:0.19.0`
-            (sha256:65ff9ea3f8a819f465b196cf519b72856c9da76413e16ffea837a4f54dc59f44)
-            — set this option to that value to revert instantly if 0.21.0
-            misbehaves. 0.21.0 is
-            sha256:382e8296ff68fcd7deda7847a3bf4b55882d31041bec6bfb2dffe4ea9bb90de6.
+            `ghcr.io/peonist-ai/halogen-flash-server:0.21.0`
+            (sha256:382e8296ff68fcd7deda7847a3bf4b55882d31041bec6bfb2dffe4ea9bb90de6)
+            — set this option to that value to revert instantly if 0.22.4
+            misbehaves. (0.22.4's own digest is not recorded here; capture
+            it with `podman inspect` after the first pull if you want it on
+            file.)
 
-            Two things this jump changes that are easy to mistake for a
-            regression. First, 0.20.0 moved the image onto ROCm 10.1 and
-            retuned the GEMM kernels, so temperature-0 replies differ in
-            the last bits from 0.19.0 — upstream states the quality gates
-            read the same, but any output diff against a 0.19.0 baseline is
-            expected, not breakage. Second, 0.20.5 does not reuse a
-            disk prompt cache written by an earlier version: the first
-            start rebuilds it, so the first turns are slower than they
-            will be afterwards.
+            What the 0.21.0 -> 0.22.4 jump changes for THIS host, which
+            serves Qwen3.8-Flash-Next: nothing observable in the answers —
+            upstream states Flash-Next output is byte-identical to 0.21.0
+            (same tokens, same probabilities), only ~3% faster prefill and
+            up to 1.5% faster decode, plus prompt lookup now also speeding
+            up sampled requests. The 0.22.x headline — Qwen4-35B-A3B (added
+            0.22.0, vision 0.22.2, Qwen's own sampling defaults 0.22.3,
+            faster drafter 0.22.4) — ships in the same image but is opt-in:
+            it is used only if `modelRepo` / `HALOGEN_CHECKPOINT` are
+            repointed at the Qwen4 checkpoint, which this host does not do.
+            Since 0.7.0 the engine can also open a llama.cpp GGUF of the
+            model directly (`HALOGEN_GGUF_CACHE`), no conversion step — also
+            opt-in and unused here.
 
             With HALOGEN_DOWNLOAD enabled the first start also fetches the
-            new draft heads added in 0.20.6 and 0.20.7
-            (`qwen38-flash-next-drafter-r2.hgn`, 1.4 GiB, and
-            `qwen38-flash-next-drafter-r2-ht4.hgn`, 1.39 GiB). Budget
-            that download before a switch you expect to be quick.
+            Flash-Next draft heads (`qwen38-flash-next-drafter-r2.hgn`,
+            1.4 GiB, and `qwen38-flash-next-drafter-r2-ht4.hgn`, 1.39 GiB).
+            Budget that download before a switch you expect to be quick.
           '';
         };
 
