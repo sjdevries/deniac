@@ -458,16 +458,16 @@
         "nixpkgs": "nixpkgs_6"
       },
       "locked": {
-        "lastModified": 1796923717,
-        "narHash": "sha256-QSkuk2tdt/i+v7Iwx2w7WLyh8T+Kf3UCY0UhCGSsnGs=",
+        "lastModified": 1796961803,
+        "narHash": "sha256-A0zKDgo0NlOX3BwLrAuVr2sGslSVdTpXXAsZuAvsMpM=",
         "owner": "tangency-labs",
         "repo": "solidcraft",
-        "rev": "f4a4d76596666b3144334aeb2e45bb6025b3a83d",
+        "rev": "4779e45a4dc7e81bded1b43a708281fc55cd3988",
         "type": "github"
       },
       "original": {
         "owner": "tangency-labs",
-        "ref": "v0.60.2",
+        "ref": "v0.61.0",
         "repo": "solidcraft",
         "type": "github"
       }

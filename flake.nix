@@ -115,18 +115,21 @@
     # the gap this aspect documented as impossible since 0.28.0, and upstream
     # issue #10217. See the aspect's `policy` option.
     #
-    # Re-reviewed 2026-12-10 at v0.60.2: CLEAN. No published advisory affects
-    # this pin (all five upstream GHSAs are patched at <= 0.45.0; none new since
-    # the v0.58.1 review). Two hardening deltas since v0.58.1: the control
-    # port-discovery file is now written atomically without symlink traversal,
-    # and `unsafe_code` is now forbidden workspace-wide (Cargo.toml
-    # [workspace.lints.rust]) rather than per-crate. Still true: the in-app
-    # updater is unsigned (`PUBLIC_KEY: Option<&str> = None`), so
-    # SOLIDCRAFT_UPDATE_CHECK=0 remains load-bearing; the control channel is
-    # hard-refused off loopback (`control/src/server.rs`:
-    # `!addr.ip().is_loopback()` -> Err); and the HTTP MCP transport is
-    # loopback-only + constant-time bearer + DNS-rebind guard.
-    solidcraft.url = "github:tangency-labs/solidcraft/v0.60.2";
+    # Re-reviewed 2026-12-11 at v0.61.0: CLEAN. Delta review v0.60.2 -> v0.61.0
+    # (932 commits, ~1 week of upstream): Cargo.lock is byte-identical except the
+    # first-party solidcraft-*/solidcore-* version strings — 905 crates both ends,
+    # 0 git-deps, zero third-party movement. No new advisory: all five upstream
+    # GHSAs remain patched at <= 0.45.0 (newest published 2026-11-29, before the
+    # v0.60.2 review) and all are Windows-NTLM / agent-chat paths, not the Linux
+    # desktop path. Release notes advertise no new network surface (only the
+    # existing loopback MCP). NOT a code audit of the 932-commit first-party
+    # delta — same scope as prior reviews (advisories + deps + advertised surface).
+    # Still true: the in-app updater is unsigned (`PUBLIC_KEY: Option<&str> = None`),
+    # so SOLIDCRAFT_UPDATE_CHECK=0 remains load-bearing; the control channel is
+    # hard-refused off loopback (`control/src/server.rs`: `!addr.ip().is_loopback()`
+    # -> Err); and the HTTP MCP transport is loopback-only + constant-time bearer
+    # + DNS-rebind guard.
+    solidcraft.url = "github:tangency-labs/solidcraft/v0.61.0";
   };
 
   outputs = inputs: (

@@ -184,7 +184,8 @@
           # the other five including all four wrapper-env cases unaffected.
           # 2026-12-07: bumping 0.51.2 -> 0.58.1, same intended signal.
           # 2026-12-10: bumping 0.58.1 -> 0.60.2, same intended signal.
-          version = "0.60.2";
+          # 2026-12-11: bumping 0.60.2 -> 0.61.0, same intended signal.
+          version = "0.61.0";
           hasOutPath = true;
         };
       }
