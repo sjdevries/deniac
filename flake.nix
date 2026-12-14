@@ -129,7 +129,7 @@
     # hard-refused off loopback (`control/src/server.rs`: `!addr.ip().is_loopback()`
     # -> Err); and the HTTP MCP transport is loopback-only + constant-time bearer
     # + DNS-rebind guard.
-    solidcraft.url = "github:tangency-labs/solidcraft/v0.61.0";
+    solidcraft.url = "github:tangency-labs/solidcraft/v0.64.0";
   };
 
   outputs = inputs: (
