@@ -186,7 +186,8 @@
           # 2026-12-10: bumping 0.58.1 -> 0.60.2, same intended signal.
           # 2026-12-11: bumping 0.60.2 -> 0.61.0, same intended signal.
           # 2026-12-14: bumping 0.61.0 -> 0.64.0, same intended signal.
-          version = "0.64.0";
+          # 2026-12-17: bumping 0.64.0 -> 0.67.1, same intended signal.
+          version = "0.67.1";
           hasOutPath = true;
         };
       }
